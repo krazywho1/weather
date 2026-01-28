@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>India Weather • 3-D Showcase</title>
+<style>
+:root{--cycle:6s}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Segoe UI,Roboto,sans-serif}
+body{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;background:#000;color:#fff;overflow:hidden;
+  perspective:1200px;
+}
+
+/* 3-D stage */
+#stage{
+  width:90vmin;height:60vmin;position:relative;
+  transform-style:preserve-3d;
+  animation:orbit calc(var(--cycle)*4) linear infinite;
+}
+
+/* flip-card */
+.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s}
+.face{
+  position:absolute;inset:0;border-radius:1rem;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  backface-visibility:hidden;text-align:center;
+}
+.back{transform:rotateY(180deg)}
+
+/* text */
+.city{font-size:4vmin;font-weight:700;text-shadow:0 0 15px #0008}
+.temp{font-size:8vmin;font-weight:900;letter-spacing:-.05em}
+.cond{font-size:3vmin;margin-top:.6vmin;letter-spacing:.2em;text-transform:uppercase}
+
+/* animations */
+@keyframes orbit{to{transform:rotateX(-12deg) rotateY(-360deg)}}
+@keyframes gradient{50%{background-position:100% 50%}}
+/* responsive tweak */
+@media(max-aspect-ratio:1/1){
+  #stage{width:80vmin;height:80vmin}
+  .city{font-size:5vmin}.temp{font-size:10vmin}.cond{font-size:4vmin}
+}
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div class="card" id="card">
+      <div class="face front" id="front"></div>
+      <div class="face back"  id="back"></div>
+    </div>
+  </div>
+
+<script>
+/* demo data (replace with live feed if sandbox allows) */
+const weather=[
+  {city:"Delhi",      t:32,cond:"Sunny"},
+  {city:"Mumbai",     t:27,cond:"Rainy"},
+  {city:"Kolkata",    t:30,cond:"Cloudy"},
+  {city:"Bengaluru",  t:24,cond:"Fog"},
+  {city:"Chennai",    t:31,cond:"Thunderstorm"},
+  {city:"Hyderabad",  t:29,cond:"Partly Cloudy"},
+  {city:"Jaipur",     t:34,cond:"Sunny"},
+  {city:"Srinagar",   t:12,cond:"Snow"}
+];
+/* condition → gradient colors */
+const tone=c=>{
+  switch(c.toLowerCase()){
+    case"sunny":           return["#f7b733","#fc4a1a"];
+    case"rainy":           return["#355c7d","#6c5b7b"];
+    case"cloudy":          return["#bdc3c7","#2c3e50"];
+    case"partly cloudy":   return["#2bc0e4","#eaecc6"];
+    case"thunderstorm":    return["#614385","#516395"];
+    case"fog":             return["#757f9a","#d7dde8"];
+    case"snow":            return["#83a4d4","#b6fbff"];
+    default:               return["#000","#434343"];
+  }
+};
+const front=document.getElementById("front"),
+      back =document.getElementById("back"),
+      card =document.getElementById("card");
+let i=0,flip=false;
+
+function paint(face,info){
+  const [c1,c2]=tone(info.cond);
+  face.innerHTML=`
+    <div class="city">${info.city}</div>
+    <div class="temp">${info.t}°C</div>
+    <div class="cond">${info.cond}</div>`;
+  face.style.background=`linear-gradient(-45deg,${c1},${c2})`;
+  face.style.backgroundSize="200% 200%";
+  face.style.animation="gradient 10s ease infinite";
+}
+function cycle(){
+  const info=weather[i%weather.length];
+  if(flip){paint(back,info);card.style.transform="rotateY(180deg)";}
+  else    {paint(front,info);card.style.transform="rotateY(0deg)";}
+  flip=!flip;i++;
+}
+paint(front,weather[0]);
+setInterval(cycle,6000);  // change city every 6 s
+</script>
+</body>
+</html>
